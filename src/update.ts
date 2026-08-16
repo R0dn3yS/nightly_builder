@@ -8,6 +8,8 @@ async function updateAur() {
   const skipped: string[] = [];
 
   for (const pkg of pkglist) {
+    if (pkg.startsWith('#')) continue;
+
     await cloneAur(pkg);
 
     if (checkUpdateNeeded(pkg)) {
