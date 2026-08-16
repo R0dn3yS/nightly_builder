@@ -43,6 +43,8 @@ async function updateCustom() {
   const skipped: string[] = [];
 
   for (const pkg of pkglist) {
+    if (pkg.startsWith('#')) continue;
+
     await cloneCustom(pkg, 'https://git.iusearchbtw.nl/packages');
 
     if (checkUpdateNeeded(pkg)) {
