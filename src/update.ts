@@ -8,6 +8,8 @@ async function updateAur() {
   const failed: string[] = [];
   const skipped: string[] = [];
 
+  await sendNotification('Nightly Builder', `AUR builder has started.`);
+
   for (const pkg of pkglist) {
     if (pkg.startsWith('#')) continue;
 
@@ -19,11 +21,9 @@ async function updateAur() {
       if (buildStatus) {
         console.log(`${pkg} has successfully finished building.`);
         Deno.copyFileSync(`aur/${pkg}/PKGBUILD`, `cache/${pkg}.pkgbuild`);
-        await sendNotification('Nightly Builder', `${pkg} has been built successfully.`)
         success.push(pkg);
       } else {
         console.log(`${pkg} has failed to build.`);
-        await sendNotification('Nightly Builder', `${pkg} has failed building.`)
         failed.push(pkg);
       }
 
