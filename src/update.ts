@@ -1,3 +1,4 @@
+// deno-lint-ignore-file no-fallthrough
 import { build, buildAur, buildCustom, checkUpdateNeeded, clean, cloneAur, cloneCustom, logSummary, parsePkgList, rebuildRepo, sendNotification } from './util.ts';
 
 async function updateAur() {
@@ -34,7 +35,14 @@ async function updateAur() {
 
   clean();
   logSummary(success, failed, skipped);
-  await sendNotification('Nightly Builder AUR', 'Nightly Builder has finished.');
+
+  let summarymsg = `${success.length} packages built successfully.
+    ${failed.length} failed building:`
+
+  for (const pkg of failed) {
+    summarymsg += `\n${pkg}`;
+  }
+  await sendNotification('Nightly Builder AUR', summarymsg);
 }
 
 async function updateCustom() {
@@ -43,6 +51,8 @@ async function updateCustom() {
   const success: string[] = [];
   const failed: string[] = [];
   const skipped: string[] = [];
+
+  await sendNotification('Nightly Builder', `Custom builder has started.`);
 
   for (const pkg of pkglist) {
     if (pkg.startsWith('#')) continue;
@@ -55,11 +65,9 @@ async function updateCustom() {
       if (buildStatus) {
         console.log(`${pkg} has successfully finished building.`);
         Deno.copyFileSync(`aur/${pkg}/PKGBUILD`, `cache/${pkg}.pkgbuild`);
-        await sendNotification('Nightly Builder', `${pkg} has been built successfully.`)
         success.push(pkg);
       } else {
         console.log(`${pkg} has failed to build.`);
-        await sendNotification('Nightly Builder', `${pkg} has failed building.`)
         failed.push(pkg);
       }
 
@@ -71,7 +79,14 @@ async function updateCustom() {
 
   clean();
   logSummary(success, failed, skipped);
-  await sendNotification('Nightly Builder Custom', 'Nightly Builder has finished.');
+
+  let summarymsg = `${success.length} packages built successfully.
+    ${failed.length} failed building:`
+
+  for (const pkg of failed) {
+    summarymsg += `\n${pkg}`;
+  }
+  await sendNotification('Nightly Builder Custom', summarymsg);
 }
 
 function sendHelpMessage() {
@@ -102,8 +117,6 @@ if (Deno.args.length === 0) {
         Deno.exit(0);
       }
 
-      
-      // deno-lint-ignore no-fallthrough
       case '--aur': {
         const pkg = Deno.args[i + 1];
         
@@ -132,7 +145,6 @@ if (Deno.args.length === 0) {
         Deno.exit(0);
       }
 
-      // deno-lint-ignore no-fallthrough
       case '--clean': {
         clean();
         Deno.exit(0);
