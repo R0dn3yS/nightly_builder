@@ -36,12 +36,15 @@ async function updateAur() {
   clean();
   logSummary(success, failed, skipped);
 
-  let summarymsg = `${success.length} packages built successfully.
-    ${failed.length} failed building:`
+  let summarymsg = `${success.length} packages built successfully.`
 
-  for (const pkg of failed) {
-    summarymsg += `\n${pkg}`;
+  if (failed.length > 0) {
+    summarymsg += `\n${failed.length} failed building:`
+    for (const pkg of failed) {
+      summarymsg += `\n${pkg}`;
+    }
   }
+
   await sendNotification('Nightly Builder AUR', summarymsg);
 }
 
@@ -80,13 +83,16 @@ async function updateCustom() {
   clean();
   logSummary(success, failed, skipped);
 
-  let summarymsg = `${success.length} packages built successfully.
-    ${failed.length} failed building:`
+  let summarymsg = `${success.length} packages built successfully.`
 
-  for (const pkg of failed) {
-    summarymsg += `\n${pkg}`;
+  if (failed.length > 0) {
+    summarymsg += `\n${failed.length} failed building:`
+    for (const pkg of failed) {
+      summarymsg += `\n${pkg}`;
+    }
   }
-  await sendNotification('Nightly Builder Custom', summarymsg);
+
+  await sendNotification('Nightly Builder AUR', summarymsg);
 }
 
 function sendHelpMessage() {
