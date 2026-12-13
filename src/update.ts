@@ -92,7 +92,7 @@ async function updateCustom() {
     }
   }
 
-  await sendNotification('Nightly Builder AUR', summarymsg);
+  await sendNotification('Nightly Builder Custom', summarymsg);
 }
 
 function sendHelpMessage() {
